@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>UVstudyX</title>
+  <link rel="icon" type="image/png" href="uvstudyx-logo.png">
+  <style>
+    /* Adjust these crop values if the Free Student Library badge is still visible. */
+    :root { --crop-top: 60px; }
+    * { box-sizing: border-box; }
+    html, body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; background:#f7f8fc; }
+    .embed-viewport { position:relative; width:100vw; height:100vh; height:100dvh; overflow:hidden; background:#f7f8fc; }
+    iframe { position:absolute; top:calc(-1 * var(--crop-top)); left:0; width:100%; height:calc(100% + var(--crop-top)); border:0; display:block; }
+    @media (max-width: 768px) { :root { --crop-top: 52px; } }
+    @media (orientation: landscape) and (max-height: 500px) { :root { --crop-top: 44px; } }
+    .fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; padding:24px; text-align:center; font:16px Arial,sans-serif; color:#222; background:#f7f8fc; }
+    .fallback a { color:#5145cd; }
+
+    /* UVstudyX access gate */
+    #key-gate { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; padding:22px; overflow:auto; background:radial-gradient(ellipse at 15% 15%,#243b91 0,transparent 42%),radial-gradient(ellipse at 85% 85%,#55258d 0,transparent 45%),#080b18; font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif; color:#fff; }
+    #key-gate[hidden] { display:none; }
+    .gate-card { width:min(100%,440px); padding:30px 25px 24px; border:1px solid rgba(255,255,255,.18); border-radius:28px; background:linear-gradient(155deg,rgba(27,37,73,.96),rgba(13,17,36,.97)); box-shadow:0 25px 80px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.12); text-align:center; }
+    .gate-logo { width:112px; height:112px; object-fit:cover; border-radius:24px; margin:0 auto 17px; box-shadow:0 0 32px rgba(48,130,255,.32); }
+    .gate-pill { display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:999px; background:rgba(113,91,255,.18); border:1px solid rgba(164,145,255,.35); color:#d8d0ff; font-size:11px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; }
+    .gate-card h1 { margin:17px 0 9px; font-size:clamp(25px,7vw,32px); line-height:1.12; letter-spacing:-.7px; }
+    .gate-card p { margin:0 auto 22px; max-width:330px; color:#b9c3dc; font-size:14px; line-height:1.65; }
+    .gate-benefits { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:0 0 22px; text-align:left; }
+    .gate-benefit { padding:11px 10px; border-radius:13px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.08); color:#dce4ff; font-size:12px; }
+    .gate-benefit b { display:block; color:#fff; font-size:12px; margin-bottom:3px; }
+    .gate-btn { width:100%; min-height:54px; border:0; border-radius:15px; color:#fff; background:linear-gradient(100deg,#2878ff,#884dff); font-size:15px; font-weight:800; letter-spacing:.2px; box-shadow:0 9px 25px rgba(76,100,255,.3); cursor:pointer; }
+    .gate-btn:disabled { opacity:.65; cursor:wait; }
+    .gate-admin { margin-top:15px; border:0; background:none; color:#aeb9d5; text-decoration:underline; font-size:12px; cursor:pointer; }
+    #admin-panel { display:none; margin-top:14px; }
+    #admin-panel input { width:100%; padding:13px; border-radius:11px; border:1px solid #536080; background:#10172c; color:#fff; font-size:14px; margin-bottom:9px; }
+    #gate-error { min-height:19px; margin-top:12px; color:#ffb4bd; font-size:12px; line-height:1.5; }
+    .gate-foot { margin-top:18px; color:#7785a7; font-size:10px; letter-spacing:.4px; }
+    @media(max-width:380px){ .gate-card{padding:24px 18px 20px}.gate-logo{width:92px;height:92px} }
+  </style>
+</head>
+<body>
+  <section id="key-gate" aria-label="UVstudyX access">
+    <div class="gate-card">
+      <img class="gate-logo" src="uvstudyx-logo.png" alt="UVstudyX logo">
+      <div class="gate-pill">✦ UVstudyX Student Library</div>
+      <h1>Your learning access<br>starts here</h1>
+      <p>Generate your access key to continue to the student library. Access is designed for a 24-hour session.</p>
+      <div class="gate-benefits">
+        <div class="gate-benefit"><b>⚡ Quick access</b>One simple key flow</div>
+        <div class="gate-benefit"><b>🕒 24-hour session</b>Access on this device</div>
+      </div>
+      <button class="gate-btn" id="generate-key">GENERATE KEY&nbsp; →</button>
+      <button class="gate-admin" id="admin-toggle" type="button">Admin access</button>
+      <div id="admin-panel">
+        <input id="admin-key-input" type="password" placeholder="Enter admin key" autocomplete="off">
+        <button class="gate-btn" id="admin-submit" type="button">Unlock</button>
+      </div>
+      <div id="gate-error" role="status"></div>
+      <div class="gate-foot">UVSTUDYX • STUDY SMART • GROW FURTHER</div>
+    </div>
+  </section>
+  <main class="embed-viewport" id="library" style="visibility:hidden">
+    <iframe id="embedded-site" src="https://og-edu-pro.ai.studio/sjplay/batches" title="UVstudyX Student Library" allow="fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="fallback" id="fallback">If the site does not load, <a href="https://og-edu-pro.ai.studio/sjplay/batches" target="_blank" rel="noopener">open it directly</a>.</div>
+  </main>
+  <script>
+  (() => {
+    const TOKEN = '3c35e7693cecb6239c2aaac681c4dea6be2dd417';
+    const MASTER_KEY = 'iloveyou2uv';
+    const SESSION = 'uvstudyx_library_access_until';
+    const ADMIN = 'uvstudyx_library_admin';
+    const gate = document.getElementById('key-gate');
+    const library = document.getElementById('library');
+    const error = document.getElementById('gate-error');
+    const button = document.getElementById('generate-key');
+    const params = new URLSearchParams(location.search);
+
+    function allow(admin) {
+      if (admin) { localStorage.setItem(ADMIN, '1'); localStorage.removeItem(SESSION); }
+      else { localStorage.setItem(SESSION, String(Date.now() + 86400000)); localStorage.removeItem(ADMIN); }
+      gate.hidden = true;
+      library.style.visibility = 'visible';
+    }
+
+    if (params.get('uvstudyx_access') === '1') {
+      history.replaceState({}, document.title, location.pathname + location.hash);
+      allow(false);
+    } else if (localStorage.getItem(ADMIN) === '1') {
+      allow(true);
+    } else if (Number(localStorage.getItem(SESSION) || 0) > Date.now()) {
+      allow(false);
+    } else {
+      localStorage.removeItem(SESSION);
+      localStorage.removeItem(ADMIN);
+      gate.hidden = false;
+    }
+
+    document.getElementById('admin-toggle').addEventListener('click', () => {
+      const panel = document.getElementById('admin-panel');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+      error.textContent = '';
+    });
+    document.getElementById('admin-submit').addEventListener('click', () => {
+      if (document.getElementById('admin-key-input').value === MASTER_KEY) allow(true);
+      else error.textContent = 'That admin key is not valid.';
+    });
+    button.addEventListener('click', async () => {
+      error.textContent = '';
+      button.disabled = true;
+      button.textContent = 'CONNECTING TO AROLINKS…';
+      try {
+        const returnUrl = new URL(location.href);
+        returnUrl.searchParams.set('uvstudyx_access', '1');
+        const api = 'https://arolinks.com/api/?api=' + encodeURIComponent(TOKEN) + '&url=' + encodeURIComponent(returnUrl.toString());
+        const response = await fetch(api, { method: 'GET' });
+        if (!response.ok) throw new Error('API request failed (' + response.status + ').');
+        const result = await response.json();
+        const shortUrl = result && (result.shortenedUrl || result.shortened_url);
+        if (!result || result.status !== 'success' || !shortUrl) throw new Error('AroLinks did not return a short link.');
+        location.href = shortUrl;
+      } catch (e) {
+        error.textContent = 'Could not create the key link. The API may block browser requests (CORS). Please try again or use a secure backend.';
+        button.disabled = false;
+        button.textContent = 'GENERATE KEY  →';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
