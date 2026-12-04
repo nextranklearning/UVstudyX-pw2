@@ -37,7 +37,48 @@
     #gate-error { min-height:19px; margin-top:12px; color:#ffb4bd; font-size:12px; line-height:1.5; }
     .gate-foot { margin-top:18px; color:#7785a7; font-size:10px; letter-spacing:.4px; }
     @media(max-width:380px){ .gate-card{padding:24px 18px 20px}.gate-logo{width:92px;height:92px} }
-  </style>
+
+    /* Compact UVstudyX brand header */
+    :root { --uv-header-height: 62px; }
+    .uv-header {
+      position:fixed; inset:0 0 auto 0; z-index:9999;
+      height:var(--uv-header-height); padding:0 24px;
+      display:none; align-items:center; gap:12px;
+      background:#fff; box-shadow:0 2px 14px rgba(10,25,60,.08);
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+    }
+    .uv-header-logo { width:42px; height:42px; object-fit:contain; border-radius:50%; flex:0 0 auto; }
+    .uv-header-name {
+      color:#142e68; font-family:Georgia,'Times New Roman',serif;
+      font-size:clamp(20px,2.4vw,29px); font-weight:900;
+      font-style:italic; letter-spacing:-1.1px; white-space:nowrap;
+    }
+    .uv-header-name span { color:#5148df; }
+    .uv-header-telegram {
+      margin-left:auto; display:inline-flex; align-items:center; justify-content:center;
+      min-height:42px; padding:0 23px; border-radius:999px;
+      background:#193b79; color:#fff; text-decoration:none;
+      font-size:15px; font-weight:700; white-space:nowrap;
+      box-shadow:0 5px 15px rgba(17,43,91,.16);
+    }
+    .embed-viewport {
+      position:fixed; top:var(--uv-header-height); left:0;
+      width:100vw; height:calc(100dvh - var(--uv-header-height));
+    }
+    @media(max-width:600px) {
+      :root { --uv-header-height:54px; }
+      .uv-header { padding:0 12px; gap:8px; }
+      .uv-header-logo { width:34px; height:34px; }
+      .uv-header-name { font-size:19px; letter-spacing:-.8px; }
+      .uv-header-telegram { min-height:36px; padding:0 13px; font-size:12px; }
+    }
+    @media(max-width:360px) {
+      .uv-header { padding:0 8px; gap:6px; }
+      .uv-header-logo { width:30px; height:30px; }
+      .uv-header-name { font-size:16px; }
+      .uv-header-telegram { min-height:33px; padding:0 10px; font-size:11px; }
+    }
+\n  </style>
 </head>
 <body>
   <section id="key-gate" aria-label="UVstudyX access">
@@ -60,6 +101,11 @@
       <div class="gate-foot">UVSTUDYX • STUDY SMART • GROW FURTHER</div>
     </div>
   </section>
+  <header class="uv-header" id="uv-header">
+    <img class="uv-header-logo" src="uvstudyx-logo.png" alt="UVstudyX logo">
+    <div class="uv-header-name">𝑼𝑽𝒔𝒕𝒖𝒅𝒚<span>𝑿</span></div>
+    <a class="uv-header-telegram" href="https://t.me/class11freebook" target="_blank" rel="noopener noreferrer">Join Telegram</a>
+  </header>
   <main class="embed-viewport" id="library" style="visibility:hidden">
     <iframe id="embedded-site" src="https://og-edu-pro.ai.studio/cw/batches" title="UVstudyX Student Library" allow="fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="fallback" id="fallback">If the site does not load, <a href="https://og-edu-pro.ai.studio/sjplay/batches" target="_blank" rel="noopener">open it directly</a>.</div>
@@ -80,6 +126,7 @@
       if (admin) { localStorage.setItem(ADMIN, '1'); localStorage.removeItem(SESSION); }
       else { localStorage.setItem(SESSION, String(Date.now() + 86400000)); localStorage.removeItem(ADMIN); }
       gate.hidden = true;
+      document.getElementById('uv-header').style.display = 'flex';
       library.style.visibility = 'visible';
     }
 
